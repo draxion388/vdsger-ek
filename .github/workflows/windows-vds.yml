@@ -17,8 +17,8 @@ jobs:
 
       - name: Tailscale İndir ve Kur
         run: |
-          Invoke-WebRequest -Uri "https://tailscale.com" -OutFile "tailscale.msi"
-          Start-Process msiexec.exe -Wait -ArgumentList '/I tailscale.msi /quiet'
+          Invoke-WebRequest -Uri "https://pkgs.tailscale.com/stable/tailscale-setup-latest.exe" -OutFile "tailscale.exe"
+          Start-Process -FilePath ".\tailscale.exe" -ArgumentList "/quiet" -Wait
 
       - name: Tailscale Ağına Bağlan
         env:
