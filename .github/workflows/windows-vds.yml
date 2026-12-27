@@ -1,0 +1,31 @@
+name: Windows Server VDS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Uzak Masaüstü (RDP) ve Güvenlik Duvarını Aç
+        run: |
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -name "fDenyTSConnections" -value 0
+          Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+          net user runneradmin "Sifreniz123!"
+
+      - name: Tailscale İndir ve Kur
+        run: |
+          Invoke-WebRequest -Uri "https://tailscale.com" -OutFile "tailscale.msi"
+          Start-Process msiexec.exe -Wait -ArgumentList '/I tailscale.msi /quiet'
+
+      - name: Tailscale Ağına Bağlan
+        env:
+          TS_AUTHKEY: ${{ secrets.TS_AUTHKEY }}
+        run: |
+          & "C:\Program Files\Tailscale\tailscale.exe" up --authkey=$env:TS_AUTHKEY --hostname=github-windows-vds --unattended
+
+      - name: Sunucuyu Açık Tut (6 Saat)
+        run: |
+          Start-Sleep -Seconds 21500
